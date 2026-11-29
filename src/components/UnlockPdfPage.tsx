@@ -30,8 +30,11 @@ function UnlockPdfPage() {
 
   const { prompt, promptPassword } = usePasswordPrompt()
 
+  // Synced in an effect rather than during render, so the render stays pure.
   const unlockedFilesCountRef = useRef(0)
-  unlockedFilesCountRef.current = unlockedFiles.length
+  useEffect(() => {
+    unlockedFilesCountRef.current = unlockedFiles.length
+  })
 
   const processPdf = useCallback(async (file: File): Promise<ProcessedFile | null> => {
     try {
