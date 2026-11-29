@@ -131,13 +131,16 @@ function ConvertPage() {
 
   const { prompt, promptPassword } = usePasswordPrompt()
 
-  // Refs for latest values accessible inside stable callbacks / effects
+  // Refs for latest values accessible inside stable callbacks / effects.
+  // Synced in an effect rather than during render, so the render stays pure.
   const sourceFilesRef = useRef<File[]>([])
   const pdfPasswordsRef = useRef<Record<string, string>>({})
   const convertedFilesCountRef = useRef(0)
-  sourceFilesRef.current = sourceFiles
-  pdfPasswordsRef.current = pdfPasswords
-  convertedFilesCountRef.current = convertedFiles.length
+  useEffect(() => {
+    sourceFilesRef.current = sourceFiles
+    pdfPasswordsRef.current = pdfPasswords
+    convertedFilesCountRef.current = convertedFiles.length
+  })
 
   // processImage takes mode as a param — no stale colorMode closure
   const processImage = useCallback(async (file: File, mode: ColorMode): Promise<ProcessedFile | null> => {
