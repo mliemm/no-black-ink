@@ -34,6 +34,8 @@ describe('React Compiler coverage', () => {
                   logEvent: (_filename, event) => {
                     if (event.kind === 'CompileSkip') diagnostics.push(event.reason)
                     if (event.kind === 'CompileError') diagnostics.push(String(event.detail))
+                    if (event.kind === 'CompileDiagnostic') diagnostics.push(String(event.detail))
+                    if (event.kind === 'PipelineError') diagnostics.push(String(event.detail))
                   },
                 },
               },
