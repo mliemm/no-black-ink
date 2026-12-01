@@ -1,4 +1,5 @@
 import * as pdfjsLib from 'pdfjs-dist'
+// oxlint-disable-next-line import/default -- Vite's `?url` suffix resolves to a URL string, which the import plugin cannot see
 import workerSrc from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 
 // Configure worker once at module load — no CDN dependency

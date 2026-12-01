@@ -14,5 +14,6 @@ jobs:
     uses: mliemm/kit/.github/workflows/ci-bun.yml@v0.21.0
     with:
       run: |
+        bun run lint
         bun run test
         bun run build
