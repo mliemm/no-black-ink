@@ -1,13 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from 'react'
-import {
-  Check,
-  Contrast,
-  Files,
-  PaintBucket,
-  Palette,
-  ShieldCheck,
-  Sparkles
-} from 'lucide-react'
+import { Check, Contrast, Files, PaintBucket, Palette, ShieldCheck, Sparkles } from 'lucide-react'
 import { ProcessedFile } from '../types'
 import { usePasswordPrompt } from '../hooks/usePasswordPrompt'
 import { loadPdfWithPassword, renderPdfPages, revokeFileUrls } from '../lib/pdfUtils'
@@ -18,11 +10,21 @@ import PasswordModal from './PasswordModal'
 import { cn } from '@/lib/utils'
 
 type ColorMode =
-  | 'blue-auto' | 'blue-grayscale' | 'blue-all'
-  | 'brown-auto' | 'brown-grayscale' | 'brown-all'
-  | 'green-auto' | 'green-grayscale' | 'green-all'
-  | 'purple-auto' | 'purple-grayscale' | 'purple-all'
-  | 'red-auto' | 'red-grayscale' | 'red-all'
+  | 'blue-auto'
+  | 'blue-grayscale'
+  | 'blue-all'
+  | 'brown-auto'
+  | 'brown-grayscale'
+  | 'brown-all'
+  | 'green-auto'
+  | 'green-grayscale'
+  | 'green-all'
+  | 'purple-auto'
+  | 'purple-grayscale'
+  | 'purple-all'
+  | 'red-auto'
+  | 'red-grayscale'
+  | 'red-all'
 
 type ColorFamily = 'blue' | 'brown' | 'green' | 'purple' | 'red'
 
@@ -41,55 +43,59 @@ function getFileSuffix(mode: ColorMode): string {
 
 const COLOR_MAPS: Record<
   ColorFamily,
-  { all: [number, number, number, number, number, number]; auto: [number, number, number, number, number, number] }
+  {
+    all: [number, number, number, number, number, number]
+    auto: [number, number, number, number, number, number]
+  }
 > = {
-  blue:   { all: [0.4, 0.6, 0.4, 0, 30, 180],   auto: [0.3, 0.5, 0.3, 0, 40, 200] },
-  brown:  { all: [0.7, 0.5, 0.3, 60, 40, 10],    auto: [0.6, 0.4, 0.2, 80, 50, 20] },
-  green:  { all: [0.3, 0.7, 0.4, 0, 120, 30],    auto: [0.2, 0.6, 0.3, 0, 160, 40] },
-  purple: { all: [0.6, 0.3, 0.6, 60, 0, 100],    auto: [0.5, 0.2, 0.5, 80, 0, 140] },
-  red:    { all: [0.8, 0.2, 0.2, 120, 0, 0],     auto: [0.7, 0.1, 0.1, 160, 0, 0] }
+  blue: { all: [0.4, 0.6, 0.4, 0, 30, 180], auto: [0.3, 0.5, 0.3, 0, 40, 200] },
+  brown: { all: [0.7, 0.5, 0.3, 60, 40, 10], auto: [0.6, 0.4, 0.2, 80, 50, 20] },
+  green: { all: [0.3, 0.7, 0.4, 0, 120, 30], auto: [0.2, 0.6, 0.3, 0, 160, 40] },
+  purple: { all: [0.6, 0.3, 0.6, 60, 0, 100], auto: [0.5, 0.2, 0.5, 80, 0, 140] },
+  red: { all: [0.8, 0.2, 0.2, 120, 0, 0], auto: [0.7, 0.1, 0.1, 160, 0, 0] },
 }
 
 const COLOR_FAMILIES: { family: ColorFamily; name: string; hex: string }[] = [
-  { family: 'blue',   name: 'Blue',   hex: '#3b82f6' },
-  { family: 'brown',  name: 'Brown',  hex: '#a16207' },
-  { family: 'green',  name: 'Green',  hex: '#16a34a' },
+  { family: 'blue', name: 'Blue', hex: '#3b82f6' },
+  { family: 'brown', name: 'Brown', hex: '#a16207' },
+  { family: 'green', name: 'Green', hex: '#16a34a' },
   { family: 'purple', name: 'Purple', hex: '#8b5cf6' },
-  { family: 'red',    name: 'Red',    hex: '#ef4444' }
+  { family: 'red', name: 'Red', hex: '#ef4444' },
 ]
 
 const MODE_TYPES = [
   {
     type: 'auto' as const,
     name: 'Smart',
-    description: 'Converts black and near-black pixels only. Photos and existing color stay untouched.',
-    icon: Sparkles
+    description:
+      'Converts black and near-black pixels only. Photos and existing color stay untouched.',
+    icon: Sparkles,
   },
   {
     type: 'grayscale' as const,
     name: 'Grayscale',
     description: 'Converts grayscale pixels only. Existing color in the document is preserved.',
-    icon: Contrast
+    icon: Contrast,
   },
   {
     type: 'all' as const,
     name: 'Full tint',
     description: 'Applies the ink color to the whole page, including photos and graphics.',
-    icon: PaintBucket
-  }
+    icon: PaintBucket,
+  },
 ]
 
 const FEATURES = [
   { icon: Palette, title: '5 ink colors', body: 'Blue, brown, green, purple, red.' },
   { icon: Sparkles, title: '3 modes', body: 'Smart, grayscale and full tint.' },
   { icon: Files, title: 'PDF & images', body: 'Multi-page PDFs, PNG and JPG.' },
-  { icon: ShieldCheck, title: 'Stays local', body: 'Nothing is uploaded.' }
+  { icon: ShieldCheck, title: 'Stays local', body: 'Nothing is uploaded.' },
 ]
 
 const STEPS = [
   'Pick an ink color and conversion mode.',
   'Drop a PDF, PNG or JPG into the page.',
-  'Download the converted file and print.'
+  'Download the converted file and print.',
 ]
 
 function applyColorFilter(canvas: HTMLCanvasElement, mode: ColorMode): void {
@@ -102,14 +108,17 @@ function applyColorFilter(canvas: HTMLCanvasElement, mode: ColorMode): void {
   const [rM, gM, bM, rB, gB, bB] = COLOR_MAPS[family][modeType === 'all' ? 'all' : 'auto']
 
   for (let i = 0; i < data.length; i += 4) {
-    const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3]
+    const r = data[i],
+      g = data[i + 1],
+      b = data[i + 2],
+      a = data[i + 3]
     if (a === 0) continue
     const lum = 0.299 * r + 0.587 * g + 0.114 * b
     const isGray = Math.max(r, g, b) - Math.min(r, g, b) < 30
-    const shouldConvert = modeType === 'all' ? true : (isGray && lum < 180)
+    const shouldConvert = modeType === 'all' ? true : isGray && lum < 180
     if (shouldConvert) {
       const d = modeType === 'all' ? 1 - lum / 255 : 1 - lum / 180
-      data[i]     = Math.floor(r * rM + rB + d * rB * 0.5)
+      data[i] = Math.floor(r * rM + rB + d * rB * 0.5)
       data[i + 1] = Math.floor(g * gM + gB + d * gB * 0.3)
       data[i + 2] = Math.floor(b * bM + bB + d * bB * 0.3)
     }
@@ -143,102 +152,127 @@ function ConvertPage() {
   })
 
   // processImage takes mode as a param — no stale colorMode closure
-  const processImage = useCallback(async (file: File, mode: ColorMode): Promise<ProcessedFile | null> => {
-    return new Promise((resolve) => {
-      const objectUrl = URL.createObjectURL(file)
-      const img = new Image()
-      img.onload = () => {
-        URL.revokeObjectURL(objectUrl)
-        const canvas = document.createElement('canvas')
-        canvas.width = img.width
-        canvas.height = img.height
-        const ctx = canvas.getContext('2d')
-        if (!ctx) { resolve(null); return }
-        ctx.drawImage(img, 0, 0)
-        applyColorFilter(canvas, mode)
-        canvas.toBlob((blob) => {
-          if (!blob) { resolve(null); return }
-          const suffix = getFileSuffix(mode)
-          resolve({
-            id: crypto.randomUUID(),
-            originalName: file.name.replace(/\.[^.]+$/, `${suffix}.png`),
-            blob,
-            previewUrl: URL.createObjectURL(blob),
-            type: 'image'
-          })
-        }, 'image/png')
-      }
-      img.onerror = () => { URL.revokeObjectURL(objectUrl); resolve(null) }
-      img.src = objectUrl
-    })
-  }, [])
+  const processImage = useCallback(
+    async (file: File, mode: ColorMode): Promise<ProcessedFile | null> => {
+      return new Promise((resolve) => {
+        const objectUrl = URL.createObjectURL(file)
+        const img = new Image()
+        img.onload = () => {
+          URL.revokeObjectURL(objectUrl)
+          const canvas = document.createElement('canvas')
+          canvas.width = img.width
+          canvas.height = img.height
+          const ctx = canvas.getContext('2d')
+          if (!ctx) {
+            resolve(null)
+            return
+          }
+          ctx.drawImage(img, 0, 0)
+          applyColorFilter(canvas, mode)
+          canvas.toBlob((blob) => {
+            if (!blob) {
+              resolve(null)
+              return
+            }
+            const suffix = getFileSuffix(mode)
+            resolve({
+              id: crypto.randomUUID(),
+              originalName: file.name.replace(/\.[^.]+$/, `${suffix}.png`),
+              blob,
+              previewUrl: URL.createObjectURL(blob),
+              type: 'image',
+            })
+          }, 'image/png')
+        }
+        img.onerror = () => {
+          URL.revokeObjectURL(objectUrl)
+          resolve(null)
+        }
+        img.src = objectUrl
+      })
+    },
+    [],
+  )
 
   // processPdf takes mode + cachedPassword as params
-  const processPdf = useCallback(async (
-    file: File,
-    mode: ColorMode,
-    cachedPassword?: string,
-    onNewPassword?: (pwd: string) => void
-  ): Promise<ProcessedFile | null> => {
-    try {
-      const arrayBuffer = await file.arrayBuffer()
-      const pdf = await loadPdfWithPassword(
-        file, arrayBuffer, promptPassword, cachedPassword, onNewPassword
-      )
-      if (!pdf) return null
+  const processPdf = useCallback(
+    async (
+      file: File,
+      mode: ColorMode,
+      cachedPassword?: string,
+      onNewPassword?: (pwd: string) => void,
+    ): Promise<ProcessedFile | null> => {
+      try {
+        const arrayBuffer = await file.arrayBuffer()
+        const pdf = await loadPdfWithPassword(
+          file,
+          arrayBuffer,
+          promptPassword,
+          cachedPassword,
+          onNewPassword,
+        )
+        if (!pdf) return null
 
-      const result = await renderPdfPages(pdf, (canvas) => applyColorFilter(canvas, mode))
-      if (!result) return null
+        const result = await renderPdfPages(pdf, (canvas) => applyColorFilter(canvas, mode))
+        if (!result) return null
 
-      const suffix = getFileSuffix(mode)
-      return {
-        id: crypto.randomUUID(),
-        originalName: file.name.replace(/\.pdf$/i, `${suffix}.pdf`),
-        blob: result.outputBlob,
-        previewUrl: URL.createObjectURL(result.outputBlob),
-        thumbnailUrl: result.thumbnailUrl,
-        type: 'pdf',
-        pages: result.pages,
-        pageCount: result.pages.length
+        const suffix = getFileSuffix(mode)
+        return {
+          id: crypto.randomUUID(),
+          originalName: file.name.replace(/\.pdf$/i, `${suffix}.pdf`),
+          blob: result.outputBlob,
+          previewUrl: URL.createObjectURL(result.outputBlob),
+          thumbnailUrl: result.thumbnailUrl,
+          type: 'pdf',
+          pages: result.pages,
+          pageCount: result.pages.length,
+        }
+      } catch (error) {
+        console.error('Error processing PDF:', error)
+        return null
       }
-    } catch (error) {
-      console.error('Error processing PDF:', error)
-      return null
-    }
-  }, [promptPassword])
+    },
+    [promptPassword],
+  )
 
-  const handleFiles = useCallback(async (fileList: FileList) => {
-    if (!fileList.length) return
-    const mode = colorMode
-    const passwords = pdfPasswordsRef.current
-    const isFirstBatch = convertedFilesCountRef.current === 0
+  const handleFiles = useCallback(
+    async (fileList: FileList) => {
+      if (!fileList.length) return
+      const mode = colorMode
+      const passwords = pdfPasswordsRef.current
+      const isFirstBatch = convertedFilesCountRef.current === 0
 
-    setIsProcessing(true)
+      setIsProcessing(true)
 
-    const pairs = await Promise.all(
-      Array.from(fileList)
-        .filter(f => f.type.startsWith('image/') || f.type === 'application/pdf')
-        .map(async file => {
-          const result = file.type.startsWith('image/')
-            ? await processImage(file, mode)
-            : await processPdf(file, mode, passwords[file.name], (pwd) => {
-                setPdfPasswords(prev => ({ ...prev, [file.name]: pwd }))
-              })
-          return { file, result }
-        })
-    )
+      const pairs = await Promise.all(
+        Array.from(fileList)
+          .filter((f) => f.type.startsWith('image/') || f.type === 'application/pdf')
+          .map(async (file) => {
+            const result = file.type.startsWith('image/')
+              ? await processImage(file, mode)
+              : await processPdf(file, mode, passwords[file.name], (pwd) => {
+                  setPdfPasswords((prev) => ({ ...prev, [file.name]: pwd }))
+                })
+            return { file, result }
+          }),
+      )
 
-    const valid = pairs.filter(p => p.result !== null) as { file: File; result: ProcessedFile }[]
-    setConvertedFiles(prev => [...prev, ...valid.map(p => p.result)])
-    setSourceFiles(prev => [...prev, ...valid.map(p => p.file)])
+      const valid = pairs.filter((p) => p.result !== null) as {
+        file: File
+        result: ProcessedFile
+      }[]
+      setConvertedFiles((prev) => [...prev, ...valid.map((p) => p.result)])
+      setSourceFiles((prev) => [...prev, ...valid.map((p) => p.file)])
 
-    if (valid.length > 0 && isFirstBatch) {
-      setSelectedIndex(0)
-      setCurrentPage(0)
-      setZoom(1)
-    }
-    setIsProcessing(false)
-  }, [colorMode, processImage, processPdf])
+      if (valid.length > 0 && isFirstBatch) {
+        setSelectedIndex(0)
+        setCurrentPage(0)
+        setZoom(1)
+      }
+      setIsProcessing(false)
+    },
+    [colorMode, processImage, processPdf],
+  )
 
   // Reconvert all source files when colorMode changes.
   // Using refs for sourceFiles/passwords avoids making them deps,
@@ -252,19 +286,28 @@ function ConvertPage() {
     const passwords = pdfPasswordsRef.current
 
     Promise.all(
-      files.map(file =>
+      files.map((file) =>
         file.type.startsWith('image/')
           ? processImage(file, colorMode)
-          : processPdf(file, colorMode, passwords[file.name])
-      )
-    ).then(results => {
-      if (cancelled) return
-      const valid = results.filter(Boolean) as ProcessedFile[]
-      setConvertedFiles(prev => { prev.forEach(revokeFileUrls); return valid })
-      setIsProcessing(false)
-    }).catch(() => { if (!cancelled) setIsProcessing(false) })
+          : processPdf(file, colorMode, passwords[file.name]),
+      ),
+    )
+      .then((results) => {
+        if (cancelled) return
+        const valid = results.filter(Boolean) as ProcessedFile[]
+        setConvertedFiles((prev) => {
+          prev.forEach(revokeFileUrls)
+          return valid
+        })
+        setIsProcessing(false)
+      })
+      .catch(() => {
+        if (!cancelled) setIsProcessing(false)
+      })
 
-    return () => { cancelled = true }
+    return () => {
+      cancelled = true
+    }
   }, [colorMode, processImage, processPdf])
 
   useEffect(() => {
@@ -280,14 +323,18 @@ function ConvertPage() {
   }
 
   const removeFile = (index: number) => {
-    setConvertedFiles(prev => {
+    setConvertedFiles((prev) => {
       const next = [...prev]
       revokeFileUrls(next[index])
       next.splice(index, 1)
       if (selectedIndex >= next.length && next.length > 0) setSelectedIndex(next.length - 1)
       return next
     })
-    setSourceFiles(prev => { const next = [...prev]; next.splice(index, 1); return next })
+    setSourceFiles((prev) => {
+      const next = [...prev]
+      next.splice(index, 1)
+      return next
+    })
   }
 
   const clearAll = () => {
@@ -299,9 +346,11 @@ function ConvertPage() {
   }
 
   const hasFiles = convertedFiles.length > 0
-  const activeMode = MODE_TYPES.find(mode => mode.type === getModeType(colorMode)) ?? MODE_TYPES[0]
+  const activeMode =
+    MODE_TYPES.find((mode) => mode.type === getModeType(colorMode)) ?? MODE_TYPES[0]
   const ActiveModeIcon = activeMode.icon
-  const activeColor = COLOR_FAMILIES.find(color => color.family === getColorFamily(colorMode)) ?? COLOR_FAMILIES[0]
+  const activeColor =
+    COLOR_FAMILIES.find((color) => color.family === getColorFamily(colorMode)) ?? COLOR_FAMILIES[0]
 
   const selectColor = (family: ColorFamily) =>
     setColorMode(`${family}-${getModeType(colorMode)}` as ColorMode)
@@ -328,7 +377,7 @@ function ConvertPage() {
                 'flex h-12 flex-col items-center justify-center gap-1.5 rounded-md border text-[10.5px] font-medium transition-colors duration-150',
                 isSelected
                   ? 'border-line-strong bg-accent text-foreground'
-                  : 'border-transparent text-muted-foreground hover:bg-accent/60 hover:text-foreground'
+                  : 'border-transparent text-muted-foreground hover:bg-accent/60 hover:text-foreground',
               )}
             >
               <span
@@ -354,7 +403,7 @@ function ConvertPage() {
                 'flex h-9 items-center justify-center gap-1.5 rounded-md border text-[11px] font-medium transition-colors duration-150',
                 isSelected
                   ? 'border-line-strong bg-accent text-foreground'
-                  : 'border-transparent text-muted-foreground hover:bg-accent/60 hover:text-foreground'
+                  : 'border-transparent text-muted-foreground hover:bg-accent/60 hover:text-foreground',
               )}
             >
               <Icon className="h-3 w-3" aria-hidden="true" />
@@ -374,7 +423,7 @@ function ConvertPage() {
           'grid items-start gap-6 lg:gap-8',
           hasFiles
             ? 'lg:grid-cols-[232px_minmax(0,1fr)] xl:grid-cols-[232px_minmax(0,1fr)_232px]'
-            : 'lg:grid-cols-[232px_minmax(0,1fr)]'
+            : 'lg:grid-cols-[232px_minmax(0,1fr)]',
         )}
       >
         {/* Ink controls */}
@@ -382,7 +431,9 @@ function ConvertPage() {
           <div className="overflow-hidden rounded-xl border border-border bg-card/50">
             <div className="flex items-center justify-between border-b border-border px-4 py-3">
               <h2 className="text-[12px] font-medium text-foreground">Ink</h2>
-              <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-dim">5 colors</span>
+              <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-dim">
+                5 colors
+              </span>
             </div>
 
             <div className="p-1.5" role="group" aria-label="Ink color">
@@ -398,7 +449,7 @@ function ConvertPage() {
                       'flex h-10 w-full items-center gap-2.5 rounded-md px-2.5 text-left transition-colors duration-150',
                       isSelected
                         ? 'bg-accent text-foreground'
-                        : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground'
+                        : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground',
                     )}
                   >
                     <span
@@ -407,7 +458,9 @@ function ConvertPage() {
                       aria-hidden="true"
                     />
                     <span className="flex-1 text-[12.5px] font-medium">{name}</span>
-                    {isSelected && <Check className="h-3.5 w-3.5 text-foreground" aria-hidden="true" />}
+                    {isSelected && (
+                      <Check className="h-3.5 w-3.5 text-foreground" aria-hidden="true" />
+                    )}
                   </button>
                 )
               })}
@@ -429,12 +482,14 @@ function ConvertPage() {
                       'flex h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-left transition-colors duration-150',
                       isSelected
                         ? 'bg-accent text-foreground'
-                        : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground'
+                        : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground',
                     )}
                   >
                     <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span className="flex-1 text-[12.5px] font-medium">{name}</span>
-                    {isSelected && <Check className="h-3.5 w-3.5 text-foreground" aria-hidden="true" />}
+                    {isSelected && (
+                      <Check className="h-3.5 w-3.5 text-foreground" aria-hidden="true" />
+                    )}
                   </button>
                 )
               })}
@@ -503,7 +558,9 @@ function ConvertPage() {
               <section className="mt-8 border-t border-border pt-5">
                 <div className="flex items-baseline justify-between gap-4">
                   <h2 className="text-[12px] font-medium text-foreground">How it works</h2>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-dim">3 steps</p>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-dim">
+                    3 steps
+                  </p>
                 </div>
                 <ol className="mt-4 grid gap-4 sm:grid-cols-3 sm:gap-6">
                   {STEPS.map((step, index) => (
@@ -511,7 +568,9 @@ function ConvertPage() {
                       <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-border font-mono text-[10px] text-dim">
                         {index + 1}
                       </span>
-                      <span className="text-[11.5px] leading-relaxed text-muted-foreground">{step}</span>
+                      <span className="text-[11.5px] leading-relaxed text-muted-foreground">
+                        {step}
+                      </span>
                     </li>
                   ))}
                 </ol>
@@ -533,9 +592,9 @@ function ConvertPage() {
               onDownloadAll={() => convertedFiles.forEach(downloadFile)}
               onClearAll={clearAll}
               renderMeta={(file) =>
-                file.type === 'pdf' && file.pageCount
-                  ? <p className="font-mono text-[10px] text-dim">{file.pageCount} pages</p>
-                  : null
+                file.type === 'pdf' && file.pageCount ? (
+                  <p className="font-mono text-[10px] text-dim">{file.pageCount} pages</p>
+                ) : null
               }
             />
           </div>

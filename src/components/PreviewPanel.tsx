@@ -21,23 +21,21 @@ export function PreviewPanel({
   heightClass = 'h-[calc(100dvh-16.5rem)] min-h-[26rem]',
   onPageChange,
   onZoomChange,
-  onDownload
+  onDownload,
 }: PreviewPanelProps) {
   const pageCount = file.pages?.length ?? 1
-  const src =
-    file.type === 'pdf' && file.pages
-      ? file.pages[currentPage]
-      : file.previewUrl
+  const src = file.type === 'pdf' && file.pages ? file.pages[currentPage] : file.previewUrl
 
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-card/40" aria-busy={isProcessing}>
+    <div
+      className="overflow-hidden rounded-xl border border-border bg-card/40"
+      aria-busy={isProcessing}
+    >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-4 py-3">
         <div className="min-w-0 flex-1">
           <p className="truncate text-[12.5px] font-medium text-foreground">{file.originalName}</p>
           <p className="mt-0.5 font-mono text-[10px] text-dim">
-            {file.type === 'pdf'
-              ? `PDF · page ${currentPage + 1} of ${pageCount}`
-              : 'Image · PNG'}
+            {file.type === 'pdf' ? `PDF · page ${currentPage + 1} of ${pageCount}` : 'Image · PNG'}
           </p>
         </div>
 

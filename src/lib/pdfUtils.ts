@@ -12,7 +12,7 @@ export async function loadPdfWithPassword(
   arrayBuffer: ArrayBuffer,
   promptPassword: PasswordPrompter,
   cachedPassword?: string,
-  onNewPassword?: (password: string) => void
+  onNewPassword?: (password: string) => void,
 ): Promise<pdfjsLib.PDFDocumentProxy | null> {
   let password: string | undefined = cachedPassword
   let pdf: pdfjsLib.PDFDocumentProxy | null = null
@@ -41,16 +41,16 @@ export async function loadPdfWithPassword(
 async function canvasToBlob(canvas: HTMLCanvasElement, quality = 0.92): Promise<Blob> {
   return new Promise((resolve, reject) => {
     canvas.toBlob(
-      blob => (blob ? resolve(blob) : reject(new Error('canvas.toBlob failed'))),
+      (blob) => (blob ? resolve(blob) : reject(new Error('canvas.toBlob failed'))),
       'image/jpeg',
-      quality
+      quality,
     )
   })
 }
 
 export async function renderPdfPages(
   pdf: pdfjsLib.PDFDocumentProxy,
-  applyFilter?: (canvas: HTMLCanvasElement) => void
+  applyFilter?: (canvas: HTMLCanvasElement) => void,
 ): Promise<{ pages: string[]; thumbnailUrl: string; outputBlob: Blob } | null> {
   const pageCanvases: HTMLCanvasElement[] = []
 
@@ -72,15 +72,17 @@ export async function renderPdfPages(
   if (pageCanvases.length === 0) return null
 
   // Blob URLs keep image data in browser-managed memory rather than the JS heap
-  const pageBlobs = await Promise.all(pageCanvases.map(c => canvasToBlob(c, 0.92)))
-  const pages = pageBlobs.map(blob => URL.createObjectURL(blob))
+  const pageBlobs = await Promise.all(pageCanvases.map((c) => canvasToBlob(c, 0.92)))
+  const pages = pageBlobs.map((blob) => URL.createObjectURL(blob))
 
   // Thumbnail is tiny, data URL is fine
   const thumbCanvas = document.createElement('canvas')
   const scale = Math.min(300 / pageCanvases[0].width, 300 / pageCanvases[0].height, 1)
   thumbCanvas.width = pageCanvases[0].width * scale
   thumbCanvas.height = pageCanvases[0].height * scale
-  thumbCanvas.getContext('2d')?.drawImage(pageCanvases[0], 0, 0, thumbCanvas.width, thumbCanvas.height)
+  thumbCanvas
+    .getContext('2d')
+    ?.drawImage(pageCanvases[0], 0, 0, thumbCanvas.width, thumbCanvas.height)
   const thumbnailUrl = thumbCanvas.toDataURL('image/jpeg', 0.7)
 
   const { jsPDF } = await import('jspdf')
@@ -88,7 +90,7 @@ export async function renderPdfPages(
   const pdfDoc = new jsPDF({
     orientation: first.width > first.height ? 'landscape' : 'portrait',
     unit: 'px',
-    format: [first.width, first.height]
+    format: [first.width, first.height],
   })
 
   pageCanvases.forEach((canvas, i) => {
@@ -98,7 +100,7 @@ export async function renderPdfPages(
     } else {
       pdfDoc.addPage(
         [canvas.width, canvas.height],
-        canvas.width > canvas.height ? 'landscape' : 'portrait'
+        canvas.width > canvas.height ? 'landscape' : 'portrait',
       )
       pdfDoc.addImage(imgData, 'JPEG', 0, 0, canvas.width, canvas.height)
     }
@@ -109,5 +111,5 @@ export async function renderPdfPages(
 
 export function revokeFileUrls(file: { previewUrl: string; pages?: string[] }): void {
   URL.revokeObjectURL(file.previewUrl)
-  file.pages?.forEach(url => URL.revokeObjectURL(url))
+  file.pages?.forEach((url) => URL.revokeObjectURL(url))
 }

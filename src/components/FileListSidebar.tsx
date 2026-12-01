@@ -26,7 +26,7 @@ export function FileListSidebar({
   onAdd,
   onDownloadAll,
   onClearAll,
-  renderMeta
+  renderMeta,
 }: FileListSidebarProps) {
   return (
     <aside className={className}>

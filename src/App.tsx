@@ -21,7 +21,7 @@ function Mark() {
 function App() {
   const [currentPage, setCurrentPage] = useState<'convert' | 'unlock'>('convert')
   const [theme, setTheme] = useState<'light' | 'dark'>(() =>
-    document.documentElement.classList.contains('dark') ? 'dark' : 'light'
+    document.documentElement.classList.contains('dark') ? 'dark' : 'light',
   )
 
   useEffect(() => {

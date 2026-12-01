@@ -10,15 +10,27 @@ import PasswordModal from './PasswordModal'
 import { cn } from '@/lib/utils'
 
 const STEPS = [
-  { icon: LockKeyhole, title: 'Upload the PDF', body: 'Choose a password-protected file from your device.' },
-  { icon: ShieldCheck, title: 'Enter the password', body: 'It is used in memory and never stored or sent.' },
-  { icon: Download, title: 'Download the copy', body: 'Save a new PDF that opens without a password.' }
+  {
+    icon: LockKeyhole,
+    title: 'Upload the PDF',
+    body: 'Choose a password-protected file from your device.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Enter the password',
+    body: 'It is used in memory and never stored or sent.',
+  },
+  {
+    icon: Download,
+    title: 'Download the copy',
+    body: 'Save a new PDF that opens without a password.',
+  },
 ]
 
 const FEATURES = [
   { title: 'No sign-up', body: 'Open the page and start.' },
   { title: 'Multi-page', body: 'Every page is kept in order.' },
-  { title: 'Original intact', body: 'Your source file is never changed.' }
+  { title: 'Original intact', body: 'Your source file is never changed.' },
 ]
 
 function UnlockPdfPage() {
@@ -36,53 +48,59 @@ function UnlockPdfPage() {
     unlockedFilesCountRef.current = unlockedFiles.length
   })
 
-  const processPdf = useCallback(async (file: File): Promise<ProcessedFile | null> => {
-    try {
-      const arrayBuffer = await file.arrayBuffer()
-      const pdf = await loadPdfWithPassword(file, arrayBuffer, promptPassword)
-      if (!pdf) return null
+  const processPdf = useCallback(
+    async (file: File): Promise<ProcessedFile | null> => {
+      try {
+        const arrayBuffer = await file.arrayBuffer()
+        const pdf = await loadPdfWithPassword(file, arrayBuffer, promptPassword)
+        if (!pdf) return null
 
-      const result = await renderPdfPages(pdf)
-      if (!result) return null
+        const result = await renderPdfPages(pdf)
+        if (!result) return null
 
-      return {
-        id: crypto.randomUUID(),
-        originalName: file.name.replace(/\.pdf$/i, '_unlocked.pdf'),
-        blob: result.outputBlob,
-        previewUrl: URL.createObjectURL(result.outputBlob),
-        thumbnailUrl: result.thumbnailUrl,
-        type: 'pdf',
-        pages: result.pages,
-        pageCount: result.pages.length
+        return {
+          id: crypto.randomUUID(),
+          originalName: file.name.replace(/\.pdf$/i, '_unlocked.pdf'),
+          blob: result.outputBlob,
+          previewUrl: URL.createObjectURL(result.outputBlob),
+          thumbnailUrl: result.thumbnailUrl,
+          type: 'pdf',
+          pages: result.pages,
+          pageCount: result.pages.length,
+        }
+      } catch (error) {
+        console.error('Error unlocking PDF:', error)
+        return null
       }
-    } catch (error) {
-      console.error('Error unlocking PDF:', error)
-      return null
-    }
-  }, [promptPassword])
+    },
+    [promptPassword],
+  )
 
-  const handleFiles = useCallback(async (fileList: FileList) => {
-    if (!fileList.length) return
-    const isFirstBatch = unlockedFilesCountRef.current === 0
+  const handleFiles = useCallback(
+    async (fileList: FileList) => {
+      if (!fileList.length) return
+      const isFirstBatch = unlockedFilesCountRef.current === 0
 
-    setIsProcessing(true)
+      setIsProcessing(true)
 
-    const results = await Promise.all(
-      Array.from(fileList)
-        .filter(f => f.type === 'application/pdf')
-        .map(f => processPdf(f))
-    )
+      const results = await Promise.all(
+        Array.from(fileList)
+          .filter((f) => f.type === 'application/pdf')
+          .map((f) => processPdf(f)),
+      )
 
-    const valid = results.filter(Boolean) as ProcessedFile[]
-    setUnlockedFiles(prev => [...prev, ...valid])
+      const valid = results.filter(Boolean) as ProcessedFile[]
+      setUnlockedFiles((prev) => [...prev, ...valid])
 
-    if (valid.length > 0 && isFirstBatch) {
-      setSelectedIndex(0)
-      setCurrentPage(0)
-      setZoom(1)
-    }
-    setIsProcessing(false)
-  }, [processPdf])
+      if (valid.length > 0 && isFirstBatch) {
+        setSelectedIndex(0)
+        setCurrentPage(0)
+        setZoom(1)
+      }
+      setIsProcessing(false)
+    },
+    [processPdf],
+  )
 
   useEffect(() => {
     setCurrentPage(0)
@@ -97,7 +115,7 @@ function UnlockPdfPage() {
   }
 
   const removeFile = (index: number) => {
-    setUnlockedFiles(prev => {
+    setUnlockedFiles((prev) => {
       const next = [...prev]
       revokeFileUrls(next[index])
       next.splice(index, 1)
@@ -119,14 +137,16 @@ function UnlockPdfPage() {
       <div
         className={cn(
           'grid items-start gap-6 lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-8',
-          hasFiles && 'xl:grid-cols-[232px_minmax(0,1fr)_232px]'
+          hasFiles && 'xl:grid-cols-[232px_minmax(0,1fr)_232px]',
         )}
       >
         <aside className="order-2 lg:order-1 lg:sticky lg:top-[5.5rem]">
           <div className="overflow-hidden rounded-xl border border-border bg-card/50">
             <div className="flex items-center justify-between border-b border-border px-4 py-3">
               <h2 className="text-[12px] font-medium text-foreground">How it works</h2>
-              <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-dim">3 steps</span>
+              <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-dim">
+                3 steps
+              </span>
             </div>
             <ol className="p-4">
               {STEPS.map(({ icon: Icon, title, body }, index) => (
@@ -174,8 +194,8 @@ function UnlockPdfPage() {
                   Remove a PDF password.
                 </h1>
                 <p className="mt-2.5 max-w-xl text-[13.5px] leading-relaxed text-muted-foreground">
-                  Enter the password once and download a copy that opens without one.
-                  Decryption happens on your device.
+                  Enter the password once and download a copy that opens without one. Decryption
+                  happens on your device.
                 </p>
               </div>
 
@@ -211,9 +231,9 @@ function UnlockPdfPage() {
               onDownloadAll={() => unlockedFiles.forEach(downloadFile)}
               onClearAll={clearAll}
               renderMeta={(file) =>
-                file.pageCount
-                  ? <p className="font-mono text-[10px] text-dim">{file.pageCount} pages</p>
-                  : null
+                file.pageCount ? (
+                  <p className="font-mono text-[10px] text-dim">{file.pageCount} pages</p>
+                ) : null
               }
             />
           </div>

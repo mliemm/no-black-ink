@@ -21,7 +21,7 @@ export function DropZone({
   hint,
   tone,
   formats = ['PDF', 'PNG', 'JPG'],
-  onFiles
+  onFiles,
 }: DropZoneProps) {
   const [dragActive, setDragActive] = useState(false)
 
@@ -34,7 +34,7 @@ export function DropZone({
           ? 'cursor-wait border-border bg-elevated/30'
           : dragActive
             ? 'border-ring bg-ring/[0.06]'
-            : 'border-line-strong bg-elevated/20 hover:border-foreground/30 hover:bg-elevated/40'
+            : 'border-line-strong bg-elevated/20 hover:border-foreground/30 hover:bg-elevated/40',
       )}
       onDragOver={(e) => {
         e.preventDefault()
@@ -80,7 +80,7 @@ export function DropZone({
           <div
             className={cn(
               'mb-5 flex h-11 w-11 items-center justify-center rounded-lg border bg-elevated text-foreground shadow-[inset_0_1px_0_0_oklch(1_0_0/0.06)] transition-colors duration-150',
-              dragActive ? 'border-ring/60' : 'border-border group-hover:border-line-strong'
+              dragActive ? 'border-ring/60' : 'border-border group-hover:border-line-strong',
             )}
           >
             <Upload className="h-[18px] w-[18px]" aria-hidden="true" />

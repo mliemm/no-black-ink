@@ -7,17 +7,17 @@ export default defineConfig({
   plugins: [
     react({
       babel: {
-        plugins: [['babel-plugin-react-compiler', {}]]
-      }
+        plugins: [['babel-plugin-react-compiler', {}]],
+      },
     }),
-    tailwindcss()
+    tailwindcss(),
   ],
   server: {
-    port: 5173
+    port: 5173,
   },
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, './src')
-    }
-  }
+      '@': path.resolve(__dirname, './src'),
+    },
+  },
 })

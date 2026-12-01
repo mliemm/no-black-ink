@@ -5,7 +5,7 @@ const DEFAULT: PasswordPromptState = {
   show: false,
   fileName: '',
   onSubmit: () => {},
-  onCancel: () => {}
+  onCancel: () => {},
 }
 
 export function usePasswordPrompt() {
@@ -17,13 +17,13 @@ export function usePasswordPrompt() {
         show: true,
         fileName,
         onSubmit: (password) => {
-          setPrompt(prev => ({ ...prev, show: false }))
+          setPrompt((prev) => ({ ...prev, show: false }))
           resolve(password)
         },
         onCancel: () => {
-          setPrompt(prev => ({ ...prev, show: false }))
+          setPrompt((prev) => ({ ...prev, show: false }))
           resolve(null)
-        }
+        },
       })
     })
   }, [])
