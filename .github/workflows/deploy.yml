@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   deploy:
-    uses: mliemm/kit/.github/workflows/deploy-pages.yml@v0.21.0
+    uses: mliemm/kit/.github/workflows/deploy-pages.yml@v0.27.0
     with:
       project: no-black-ink
       output_directory: dist
