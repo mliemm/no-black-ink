@@ -109,7 +109,4 @@ export async function renderPdfPages(
   return { pages, thumbnailUrl, outputBlob: pdfDoc.output('blob') }
 }
 
-export function revokeFileUrls(file: { previewUrl: string; pages?: string[] }): void {
-  URL.revokeObjectURL(file.previewUrl)
-  file.pages?.forEach((url) => URL.revokeObjectURL(url))
-}
+export { revokeFileUrls } from './fileUrls'
