@@ -75,12 +75,20 @@ function App() {
             className="ml-auto md:ml-0"
           >
             <TabsList className="h-8 gap-0.5 border border-border bg-elevated/60 p-0.5">
-              <TabsTrigger value="convert" aria-controls={undefined} className="h-7 gap-1.5 px-2.5 text-xs sm:px-3">
+              <TabsTrigger
+                value="convert"
+                aria-controls={undefined}
+                className="h-7 gap-1.5 px-2.5 text-xs sm:px-3"
+              >
                 <Upload className="h-3.5 w-3.5" />
                 <span className="hidden xs:inline">Convert</span>
                 <span className="sr-only xs:hidden">Convert</span>
               </TabsTrigger>
-              <TabsTrigger value="unlock" aria-controls={undefined} className="h-7 gap-1.5 px-2.5 text-xs sm:px-3">
+              <TabsTrigger
+                value="unlock"
+                aria-controls={undefined}
+                className="h-7 gap-1.5 px-2.5 text-xs sm:px-3"
+              >
                 <Lock className="h-3.5 w-3.5" />
                 <span className="hidden xs:inline">Unlock PDF</span>
                 <span className="sr-only xs:hidden">Unlock PDF</span>
